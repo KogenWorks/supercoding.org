@@ -41,3 +41,215 @@ test('build emits the Super Coding F2 landing page and static assets', () => {
     fs.rmSync(outDir, { recursive: true, force: true });
   }
 });
+
+test('waitlist API forwards valid JSON, URL-encoded, and multipart emails to Resend', async () => {
+  const { onRequestPost } = await import('../functions/api/waitlist.ts');
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  const env = {
+    RESEND_API_KEY: 're_unit_test_key_123456',
+    RESEND_AUDIENCE_ID: 'aud_unit_test_123',
+  };
+
+  globalThis.fetch = async (url, init = {}) => {
+    calls.push({
+      url: String(url),
+      method: init.method,
+      headers: Object.fromEntries(new Headers(init.headers).entries()),
+      body: init.body,
+    });
+    return new Response(JSON.stringify({ id: 'contact_1' }), {
+      status: 201,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  };
+
+  try {
+    const formData = new FormData();
+    formData.set('email', '  multipart@example.com  ');
+
+    const cases = [
+      {
+        expectedEmail: 'json@example.com',
+        request: new Request('https://supercoding.org/api/waitlist', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: '  json@example.com  ' }),
+        }),
+      },
+      {
+        expectedEmail: 'form@example.com',
+        request: new Request('https://supercoding.org/api/waitlist', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ email: '  form@example.com  ' }).toString(),
+        }),
+      },
+      {
+        expectedEmail: 'multipart@example.com',
+        request: new Request('https://supercoding.org/api/waitlist', {
+          method: 'POST',
+          body: formData,
+        }),
+      },
+    ];
+
+    for (const item of cases) {
+      const before = calls.length;
+      const res = await onRequestPost({ request: item.request, env });
+      assert.strictEqual(res.status, 200);
+      assert.deepStrictEqual(await res.json(), { ok: true });
+      assert.strictEqual(calls.length, before + 1);
+      const call = calls[before];
+      assert.strictEqual(call.url, 'https://api.resend.com/audiences/aud_unit_test_123/contacts');
+      assert.strictEqual(call.method, 'POST');
+      assert.strictEqual(call.headers['authorization'], 'Bearer re_unit_test_key_123456');
+      assert.ok((call.headers['content-type'] || '').includes('application/json'));
+      assert.deepStrictEqual(JSON.parse(call.body), { email: item.expectedEmail });
+    }
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('waitlist API returns 400 on missing, blank, malformed email or invalid JSON without calling fetch', async () => {
+  const { onRequestPost } = await import('../functions/api/waitlist.ts');
+  const originalFetch = globalThis.fetch;
+  let fetchCalled = false;
+  globalThis.fetch = async () => {
+    fetchCalled = true;
+    return new Response(null, { status: 200 });
+  };
+
+  const env = {
+    RESEND_API_KEY: 're_unit_test_key_123456',
+    RESEND_AUDIENCE_ID: 'aud_unit_test_123',
+  };
+
+  try {
+    const requests = [
+      new Request('https://supercoding.org/api/waitlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      }),
+      new Request('https://supercoding.org/api/waitlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: '   ' }),
+      }),
+      new Request('https://supercoding.org/api/waitlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'not-an-email' }),
+      }),
+      new Request('https://supercoding.org/api/waitlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{invalid-json',
+      }),
+      new Request('https://supercoding.org/api/waitlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: '',
+      }),
+    ];
+
+    for (const request of requests) {
+      const res = await onRequestPost({ request, env });
+      assert.strictEqual(res.status, 400);
+      const body = await res.json();
+      assert.strictEqual(body.ok, false);
+      assert.ok(typeof body.error === 'string' && body.error.length > 0);
+    }
+    assert.strictEqual(fetchCalled, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('waitlist API returns 503 when Resend env vars are missing or blank without calling fetch', async () => {
+  const { onRequestPost } = await import('../functions/api/waitlist.ts');
+  const originalFetch = globalThis.fetch;
+  let fetchCalled = false;
+  globalThis.fetch = async () => {
+    fetchCalled = true;
+    return new Response(null, { status: 200 });
+  };
+
+  try {
+    const envs = [
+      {},
+      { RESEND_API_KEY: '   ', RESEND_AUDIENCE_ID: 'aud_unit_test_123' },
+      { RESEND_API_KEY: 're_unit_test_key_123456', RESEND_AUDIENCE_ID: '' },
+    ];
+
+    for (const env of envs) {
+      const request = new Request('https://supercoding.org/api/waitlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'engineer@example.com' }),
+      });
+      const res = await onRequestPost({ request, env });
+      assert.strictEqual(res.status, 503);
+      const body = await res.json();
+      assert.strictEqual(body.ok, false);
+      assert.ok(typeof body.error === 'string' && body.error.length > 0);
+    }
+    assert.strictEqual(fetchCalled, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('waitlist API returns clean error without leaking API key on upstream or network failure', async () => {
+  const { onRequestPost } = await import('../functions/api/waitlist.ts');
+  const originalFetch = globalThis.fetch;
+  const secretKey = 're_unit_secret_never_leak_999';
+  const env = {
+    RESEND_API_KEY: secretKey,
+    RESEND_AUDIENCE_ID: 'aud_unit_test_123',
+  };
+
+  try {
+    globalThis.fetch = async () =>
+      new Response(JSON.stringify({ message: `Failed for ${secretKey}` }), {
+        status: 500,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    const res1 = await onRequestPost({
+      request: new Request('https://supercoding.org/api/waitlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'engineer@example.com' }),
+      }),
+      env,
+    });
+    assert.strictEqual(res1.status, 503);
+    const text1 = await res1.text();
+    assert.ok(!text1.includes(secretKey));
+    const json1 = JSON.parse(text1);
+    assert.strictEqual(json1.ok, false);
+    assert.ok(typeof json1.error === 'string' && json1.error.length > 0);
+
+    globalThis.fetch = async () => {
+      throw new Error(`ECONNREFUSED ${secretKey}`);
+    };
+    const res2 = await onRequestPost({
+      request: new Request('https://supercoding.org/api/waitlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'engineer@example.com' }),
+      }),
+      env,
+    });
+    assert.strictEqual(res2.status, 503);
+    const text2 = await res2.text();
+    assert.ok(!text2.includes(secretKey));
+    const json2 = JSON.parse(text2);
+    assert.strictEqual(json2.ok, false);
+    assert.ok(typeof json2.error === 'string' && json2.error.length > 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

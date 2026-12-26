@@ -158,6 +158,63 @@ import Layout from '../layouts/Layout.astro';
 			</div>
 		</footer>
 	</div>
+	<script is:inline>
+		(() => {
+			const form = document.getElementById('waitlist-form');
+			if (!form) return;
+			const emailInput = form.querySelector('input[name="email"]');
+			const submitButton = form.querySelector('button[type="submit"]');
+			const statusEl = form.parentElement ? form.parentElement.querySelector('[role="status"]') : null;
+
+			form.addEventListener('submit', async (event) => {
+				event.preventDefault();
+				if (!emailInput || !submitButton) return;
+
+				const email = emailInput.value.trim();
+				if (!email) {
+					if (statusEl) statusEl.textContent = 'Please enter a valid email address.';
+					return;
+				}
+
+				submitButton.disabled = true;
+				if (statusEl) statusEl.textContent = '';
+
+				try {
+					const response = await fetch('/api/waitlist', {
+						method: 'POST',
+						headers: { 'Content-Type': 'application/json' },
+						body: JSON.stringify({ email }),
+					});
+
+					let payload = null;
+					try {
+						payload = await response.json();
+					} catch {
+						payload = null;
+					}
+
+					if (response.ok && payload && payload.ok === true) {
+						emailInput.value = '';
+						if (statusEl) {
+							statusEl.textContent = 'You are on the list. Expect one concise issue per week.';
+						}
+					} else {
+						const message =
+							payload && typeof payload.error === 'string' && payload.error.trim().length > 0
+								? payload.error.trim()
+								: 'Could not complete signup right now. Please try again.';
+						if (statusEl) statusEl.textContent = message;
+					}
+				} catch {
+					if (statusEl) {
+						statusEl.textContent = 'Could not reach the waitlist service. Please try again.';
+					}
+				} finally {
+					submitButton.disabled = false;
+				}
+			});
+		})();
+	</script>
 </Layout>
 
 <style>
