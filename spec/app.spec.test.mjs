@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
-test('build emits the starter home page', () => {
+test('build emits the Super Coding F2 landing page and static assets', () => {
   const baseDir = path.resolve('.astro');
   fs.mkdirSync(baseDir, { recursive: true });
   const outDir = fs.mkdtempSync(path.join(baseDir, 'spec-'));
@@ -17,7 +17,26 @@ test('build emits the starter home page', () => {
     const bodyStart = html.indexOf('<body');
     assert.ok(html.includes('<html'));
     assert.ok(bodyStart >= 0);
-    assert.ok(html.slice(bodyStart).includes('Astro'));
+    const body = html.slice(bodyStart);
+    assert.ok(body.includes('Vibe coding, matured. Software engineering, upgraded.'));
+    assert.ok(body.includes('action="/api/waitlist"'));
+    assert.ok(body.includes('https://www.youtube.com/@supercodingorg'));
+    assert.ok(body.includes('Optimum Tech, LLC'));
+    assert.ok(body.includes('almir@optimum.ba'));
+    assert.ok(!html.includes('Astro Basics'));
+
+    for (const rel of [
+      'mark-yellow.svg',
+      'mark-dark.svg',
+      'favicon.svg',
+      'robots.txt',
+      'sitemap.xml',
+      'llms.txt',
+    ]) {
+      const target = path.join(outDir, rel);
+      assert.ok(fs.existsSync(target), `Expected ${rel} in build output`);
+      assert.ok(fs.readFileSync(target, 'utf8').trim().length > 0, `Expected ${rel} to be non-empty`);
+    }
   } finally {
     fs.rmSync(outDir, { recursive: true, force: true });
   }

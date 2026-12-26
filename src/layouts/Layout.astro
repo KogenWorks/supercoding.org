@@ -1,23 +1,130 @@
+---
+interface Props {
+	title?: string;
+	description?: string;
+	canonicalUrl?: string;
+}
+
+const {
+	title = 'Super Coding - Vibe coding, matured. Software engineering, upgraded.',
+	description = 'An independent open engineering movement and weekly dispatch for developers shipping software with coding agents through clear specs, repeatable checks, and reviewable commits.',
+	canonicalUrl = 'https://supercoding.org/',
+} = Astro.props;
+---
+
 <!doctype html>
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={canonicalUrl} />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Super Coding" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonicalUrl} />
+		<meta name="twitter:card" content="summary" />
+		<meta name="twitter:title" content={title} />
+		<meta name="twitter:description" content={description} />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap"
+			rel="stylesheet"
+		/>
 	</head>
 	<body>
 		<slot />
 	</body>
 </html>
 
-<style>
-	html,
+<style is:global>
+	:root {
+		--sc-bg: #FFFFFF;
+		--sc-surface: #F6F5F0;
+		--sc-border: #DFDFD8;
+		--sc-ink: #111111;
+		--sc-muted: #52524E;
+		--sc-bg-dark: #111111;
+		--sc-surface-dark: #1A1A18;
+		--sc-border-dark: #2E2E2A;
+		--sc-ink-dark: #F6F5F0;
+		--sc-muted-dark: #A8A8A0;
+		--sc-yellow: #FFD000;
+		--sc-ochre: #7A5800;
+
+		--sc-font-display: 'Bricolage Grotesque', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+		--sc-font-body: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+		--sc-font-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+		--sc-radius-sm: 4px;
+		--sc-radius-md: 7px;
+		--sc-radius-lg: 10px;
+
+		--bg: var(--sc-bg);
+		--surface: var(--sc-surface);
+		--border: var(--sc-border);
+		--ink: var(--sc-ink);
+		--muted: var(--sc-muted);
+		--label-accent: var(--sc-ochre);
+	}
+
+	@media (prefers-color-scheme: dark) {
+		:root {
+			--bg: var(--sc-bg-dark);
+			--surface: var(--sc-surface-dark);
+			--border: var(--sc-border-dark);
+			--ink: var(--sc-ink-dark);
+			--muted: var(--sc-muted-dark);
+			--label-accent: var(--sc-yellow);
+		}
+	}
+
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+
+	html {
+		background-color: var(--bg);
+		color: var(--ink);
+		font-family: var(--sc-font-body);
+		font-size: 17px;
+		line-height: 1.65;
+		-webkit-font-smoothing: antialiased;
+		text-rendering: optimizeLegibility;
+	}
+
 	body {
 		margin: 0;
-		width: 100%;
-		height: 100%;
+		min-height: 100vh;
+		background-color: var(--bg);
+		color: var(--ink);
+	}
+
+	a {
+		color: inherit;
+	}
+
+	h1,
+	h2,
+	h3 {
+		font-family: var(--sc-font-display);
+		color: var(--ink);
+		margin: 0;
+	}
+
+	p {
+		margin: 0;
+		max-width: 65ch;
+	}
+
+	code,
+	pre {
+		font-family: var(--sc-font-mono);
 	}
 </style>

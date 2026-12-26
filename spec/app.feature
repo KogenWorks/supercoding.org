@@ -1,4 +1,4 @@
 Feature: Home page
-  Scenario: Astro builds the starter home page
+  Scenario: Astro builds the Super Coding F2 landing page
     When the site is built
-    Then index.html is emitted with the starter Astro markup
+    Then index.html is emitted with the Super Coding manifesto, waitlist form, brand assets, and discovery files

@@ -1,0 +1,72 @@
+{
+  "correct": {
+    "files": {
+      "src/layouts/Layout.astro": "---\ninterface Props {\n  title?: string;\n  description?: string;\n}\n\nconst {\n  title = 'Super Coding',\n  description = 'Vibe coding, matured. Software engineering, upgraded. An independent open engineering movement and weekly dispatch for developers building software with coding agents.',\n} = Astro.props;\n---\n\n<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/favicon.svg\" />\n    <link rel=\"canonical\" href=\"https://supercoding.org/\" />\n    <meta name=\"description\" content={description} />\n    <meta property=\"og:type\" content=\"website\" />\n    <meta property=\"og:title\" content={title} />\n    <meta property=\"og:description\" content={description} />\n    <meta property=\"og:url\" content=\"https://supercoding.org/\" />\n    <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\" />\n    <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin />\n    <link\n      href=\"https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap\"\n      rel=\"stylesheet\"\n    />\n    <title>{title}</title>\n  </head>\n  <body>\n    <slot />\n  </body>\n</html>\n\n<style is:global>\n  :root {\n    --sc-bg: #FFFFFF;\n    --sc-surface: #F6F5F0;\n    --sc-border: #DFDFD8;\n    --sc-ink: #111111;\n    --sc-muted: #52524E;\n    --sc-bg-dark: #111111;\n    --sc-surface-dark: #1A1A18;\n    --sc-border-dark: #2E2E2A;\n    --sc-ink-dark: #F6F5F0;\n    --sc-muted-dark: #A8A8A0;\n    --sc-yellow: #FFD000;\n    --sc-ochre: #7A5800;\n    --sc-font-display: 'Bricolage Grotesque', system-ui, sans-serif;\n    --sc-font-body: 'DM Sans', system-ui, sans-serif;\n    --sc-font-mono: 'DM Mono', ui-monospace, monospace;\n  }\n\n  * {\n    box-sizing: border-box;\n  }\n\n  html,\n  body {\n    margin: 0;\n    padding: 0;\n    background: var(--sc-bg);\n    color: var(--sc-ink);\n    font-family: var(--sc-font-body);\n    font-size: 17px;\n    line-height: 1.65;\n  }\n\n  @media (prefers-color-scheme: dark) {\n    html,\n    body {\n      background: var(--sc-bg-dark);\n      color: var(--sc-ink-dark);\n    }\n  }\n</style>\n",
+      "src/pages/index.astro": "---\nimport Layout from '../layouts/Layout.astro';\n---\n\n<Layout title=\"Super Coding\">\n  <main class=\"page\">\n    <header class=\"hero\">\n      <div class=\"brand\">\n        <img src=\"/mark-yellow.svg\" alt=\"Super Coding mark\" width=\"44\" height=\"44\" />\n        <span class=\"eyebrow\">SUPER CODING</span>\n      </div>\n      <h1>Vibe coding, matured. Software engineering, upgraded.</h1>\n      <p class=\"lead\">\n        An independent open engineering movement and weekly dispatch for developers shipping real\n        software with coding agents such as Claude Code, Codex, Antigravity, Kogen, and others\n        through clear specs, repeatable checks, and reviewable commits.\n      </p>\n    </header>\n\n    <section class=\"manifesto\" aria-labelledby=\"manifesto-heading\">\n      <h2 id=\"manifesto-heading\">The Manifesto</h2>\n      <blockquote>\n        Clear specifications, repeatable checks, and reviewable commits turn agent output into\n        durable engineering work.\n      </blockquote>\n      <p>\n        Super Coding is community-owned and tool-agnostic. It documents practical workflows for\n        engineers working with coding agents without acting as a product page or sales funnel.\n      </p>\n    </section>\n\n    <section class=\"dispatch\" aria-labelledby=\"dispatch-heading\">\n      <h2 id=\"dispatch-heading\">Weekly Dispatch</h2>\n      <p>Join the waitlist for weekly teardowns, workflow notes, and engineering essays.</p>\n      <form action=\"/api/waitlist\" method=\"post\" id=\"waitlist-form\" class=\"waitlist-form\">\n        <label for=\"waitlist-email\" class=\"label\">Email address</label>\n        <div class=\"form-row\">\n          <input\n            id=\"waitlist-email\"\n            type=\"email\"\n            name=\"email\"\n            required\n            placeholder=\"you@domain.com\"\n          />\n          <button type=\"submit\">Join waitlist</button>\n        </div>\n        <p role=\"status\" class=\"status\"></p>\n      </form>\n    </section>\n\n    <section class=\"channel\" aria-labelledby=\"channel-heading\">\n      <h2 id=\"channel-heading\">Teardowns on YouTube</h2>\n      <p>\n        Watch engineering teardowns and agent workflow reviews on\n        <a href=\"https://www.youtube.com/@supercodingorg\">@supercodingorg</a>.\n      </p>\n    </section>\n\n    <footer class=\"footer\">\n      <p>Operated by Optimum Tech, LLC. Contact <a href=\"mailto:almir@optimum.ba\">almir@optimum.ba</a>.</p>\n    </footer>\n  </main>\n</Layout>\n\n<style>\n  .page {\n    max-width: 65ch;\n    margin: 0 auto;\n    padding: 36px 20px 64px;\n  }\n  .brand {\n    display: flex;\n    align-items: center;\n    gap: 12px;\n    margin-bottom: 20px;\n  }\n  .eyebrow {\n    font-family: var(--sc-font-mono);\n    font-size: 13px;\n    color: var(--sc-ochre);\n    letter-spacing: 0.06em;\n  }\n  h1 {\n    font-family: var(--sc-font-display);\n    font-size: 42px;\n    line-height: 1.08;\n    font-weight: 800;\n    letter-spacing: -0.03em;\n    margin: 0 0 16px;\n  }\n  h2 {\n    font-family: var(--sc-font-display);\n    font-size: 22px;\n    line-height: 1.25;\n    font-weight: 700;\n    margin: 32px 0 12px;\n  }\n  blockquote {\n    margin: 16px 0;\n    padding: 12px 16px;\n    background: var(--sc-surface);\n    border-left: 4px solid var(--sc-yellow);\n    border-radius: 4px;\n  }\n  .waitlist-form {\n    padding: 20px;\n    background: var(--sc-surface);\n    border: 1px solid var(--sc-border);\n    border-radius: 7px;\n  }\n  .label {\n    display: block;\n    font-family: var(--sc-font-mono);\n    font-size: 13px;\n    margin-bottom: 8px;\n  }\n  .form-row {\n    display: flex;\n    gap: 8px;\n    flex-wrap: wrap;\n  }\n  input[type='email'] {\n    flex: 1 1 220px;\n    padding: 10px 12px;\n    border: 1px solid var(--sc-border);\n    border-radius: 4px;\n    font: inherit;\n  }\n  button[type='submit'] {\n    padding: 10px 18px;\n    background: var(--sc-yellow);\n    color: var(--sc-ink);\n    border: 1px solid var(--sc-ink);\n    border-radius: 4px;\n    font-weight: 700;\n    cursor: pointer;\n  }\n  .footer {\n    margin-top: 48px;\n    padding-top: 20px;\n    border-top: 1px solid var(--sc-border);\n    color: var(--sc-muted);\n    font-size: 14px;\n  }\n</style>\n",
+      "public/mark-yellow.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" fill=\"none\" role=\"img\" aria-label=\"Super Coding mark\">\n  <rect width=\"64\" height=\"64\" rx=\"6\" fill=\"#FFD000\"/>\n  <path d=\"M8 8H56L49 14L56 20H22V26H56V56H8L15 50L8 44H42V38H8Z\" fill=\"#111111\"/>\n</svg>\n",
+      "public/mark-dark.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" fill=\"none\" role=\"img\" aria-label=\"Super Coding mark dark\">\n  <rect width=\"64\" height=\"64\" rx=\"6\" fill=\"#111111\"/>\n  <path d=\"M8 8H56L49 14L56 20H22V26H56V56H8L15 50L8 44H42V38H8Z\" fill=\"#FFD000\"/>\n</svg>\n",
+      "public/favicon.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" role=\"img\" aria-label=\"Super Coding favicon\">\n  <rect width=\"16\" height=\"16\" rx=\"2\" fill=\"#FFD000\"/>\n  <path d=\"M2 1H15L13 3L15 5H6V7H14V15H1L3 13L1 11H10V9H2Z\" fill=\"#111111\"/>\n</svg>\n",
+      "public/robots.txt": "User-agent: *\nAllow: /\nSitemap: https://supercoding.org/sitemap.xml\n",
+      "public/sitemap.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url>\n    <loc>https://supercoding.org/</loc>\n  </url>\n</urlset>\n",
+      "public/llms.txt": "# Super Coding\n\n> Vibe coding, matured. Software engineering, upgraded.\n\nSuper Coding (https://supercoding.org/) is an independent open engineering movement and weekly dispatch for developers building software with coding agents through clear specs, repeatable checks, and reviewable commits.\n\n- Website: https://supercoding.org/\n- YouTube: https://www.youtube.com/@supercodingorg\n- Contact: almir@optimum.ba\n"
+    }
+  },
+  "wrong": [
+    {
+      "name": "starter title retained",
+      "scenario": "Built landing page renders the manifesto copy, waitlist form, YouTube link, footer, and metadata",
+      "step": "Then supercoding-f2-landing-site: the landing page contains the tagline, YouTube link, and footer without starter markup",
+      "files": {
+        "src/layouts/Layout.astro": "---\nconst description = 'Vibe coding, matured. Software engineering, upgraded.';\n---\n<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/favicon.svg\" />\n    <link rel=\"canonical\" href=\"https://supercoding.org/\" />\n    <meta property=\"og:title\" content=\"Astro Basics\" />\n    <meta property=\"og:description\" content={description} />\n    <meta property=\"og:url\" content=\"https://supercoding.org/\" />\n    <title>Astro Basics</title>\n  </head>\n  <body><slot /></body>\n</html>\n"
+      }
+    },
+    {
+      "name": "missing waitlist form",
+      "scenario": "Built landing page renders the manifesto copy, waitlist form, YouTube link, footer, and metadata",
+      "step": "And supercoding-f2-landing-site: the landing page includes the waitlist form and status region",
+      "files": {
+        "src/pages/index.astro": "---\nimport Layout from '../layouts/Layout.astro';\n---\n<Layout title=\"Super Coding\">\n  <main>\n    <h1>Vibe coding, matured. Software engineering, upgraded.</h1>\n    <p><a href=\"https://www.youtube.com/@supercodingorg\">@supercodingorg</a></p>\n    <footer>Optimum Tech, LLC, almir@optimum.ba</footer>\n  </main>\n</Layout>\n"
+      }
+    },
+    {
+      "name": "missing canonical and Open Graph metadata",
+      "scenario": "Built landing page renders the manifesto copy, waitlist form, YouTube link, footer, and metadata",
+      "step": "And supercoding-f2-landing-site: the landing page head includes canonical, Open Graph, and favicon metadata",
+      "files": {
+        "src/layouts/Layout.astro": "---\n---\n<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <title>Super Coding</title>\n  </head>\n  <body><slot /></body>\n</html>\n"
+      }
+    },
+    {
+      "name": "missing locked F2 font",
+      "scenario": "Built site styles define locked F2 design tokens and fonts without Kogen tokens",
+      "step": "Then supercoding-f2-landing-site: the built styles define the locked F2 tokens and fonts",
+      "files": {
+        "src/layouts/Layout.astro": "---\n---\n<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/favicon.svg\" />\n    <link rel=\"canonical\" href=\"https://supercoding.org/\" />\n    <meta property=\"og:title\" content=\"Super Coding\" />\n    <meta property=\"og:description\" content=\"Super Coding\" />\n    <meta property=\"og:url\" content=\"https://supercoding.org/\" />\n    <title>Super Coding</title>\n  </head>\n  <body><slot /></body>\n</html>\n<style is:global>\n  :root {\n    --sc-bg: #FFFFFF;\n    --sc-surface: #F6F5F0;\n    --sc-border: #DFDFD8;\n    --sc-ink: #111111;\n    --sc-muted: #52524E;\n    --sc-bg-dark: #111111;\n    --sc-surface-dark: #1A1A18;\n    --sc-border-dark: #2E2E2A;\n    --sc-ink-dark: #F6F5F0;\n    --sc-muted-dark: #A8A8A0;\n    --sc-yellow: #FFD000;\n    --sc-ochre: #7A5800;\n    --sc-font-display: 'Bricolage Grotesque', sans-serif;\n    --sc-font-body: 'DM Sans', sans-serif;\n  }\n</style>\n"
+      }
+    },
+    {
+      "name": "includes forbidden Kogen color token",
+      "scenario": "Built site styles define locked F2 design tokens and fonts without Kogen tokens",
+      "step": "And supercoding-f2-landing-site: the built styles exclude Kogen colors and fonts",
+      "files": {
+        "src/layouts/Layout.astro": "---\n---\n<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/favicon.svg\" />\n    <link rel=\"canonical\" href=\"https://supercoding.org/\" />\n    <meta property=\"og:title\" content=\"Super Coding\" />\n    <meta property=\"og:description\" content=\"Super Coding\" />\n    <meta property=\"og:url\" content=\"https://supercoding.org/\" />\n    <title>Super Coding</title>\n  </head>\n  <body><slot /></body>\n</html>\n<style is:global>\n  :root {\n    --sc-bg: #FFFFFF;\n    --sc-surface: #F6F5F0;\n    --sc-border: #DFDFD8;\n    --sc-ink: #111111;\n    --sc-muted: #52524E;\n    --sc-bg-dark: #111111;\n    --sc-surface-dark: #1A1A18;\n    --sc-border-dark: #2E2E2A;\n    --sc-ink-dark: #F6F5F0;\n    --sc-muted-dark: #A8A8A0;\n    --sc-yellow: #FFD000;\n    --sc-ochre: #7A5800;\n    --kogen-ember: #CF4519;\n    --sc-font-display: 'Bricolage Grotesque', sans-serif;\n    --sc-font-body: 'DM Sans', sans-serif;\n    --sc-font-mono: 'DM Mono', monospace;\n  }\n</style>\n"
+      }
+    },
+    {
+      "name": "wrong favicon SVG",
+      "scenario": "Built site emits the locked Swallowtail S SVG brand assets",
+      "step": "Then supercoding-f2-landing-site: the locked Swallowtail S SVG assets are served verbatim",
+      "files": {
+        "public/favicon.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\"><rect width=\"16\" height=\"16\" fill=\"#000000\"/></svg>\n"
+      }
+    },
+    {
+      "name": "llms.txt missing supercoding.org reference",
+      "scenario": "Built site emits robots.txt, sitemap.xml, and llms.txt discovery files",
+      "step": "Then supercoding-f2-landing-site: the static discovery files are served and reference \"https://supercoding.org\"",
+      "files": {
+        "public/llms.txt": "# Super Coding\n\nVibe coding, matured. Software engineering, upgraded.\n"
+      }
+    }
+  ]
+}

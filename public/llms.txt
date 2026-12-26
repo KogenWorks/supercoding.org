@@ -1,0 +1,15 @@
+# Super Coding
+
+> Vibe coding, matured. Software engineering, upgraded.
+
+Super Coding (https://supercoding.org) is an independent open engineering movement and weekly dispatch for developers shipping real software with coding agents, including Claude Code, Codex, Antigravity, Kogen, and others, through clear specs, repeatable checks, and reviewable commits.
+
+## Links
+
+- Website: https://supercoding.org
+- YouTube: https://www.youtube.com/@supercodingorg
+
+## Contact
+
+- Operated by Optimum Tech, LLC
+- Contact: almir@optimum.ba
