@@ -1,0 +1,16 @@
+version: 1
+commands:
+  setup:
+    - 'npm ci --no-audit --no-fund'
+  fix: []            # deterministic fixers, run once after each builder round
+  checks:
+    - name: spec
+      run: 'sh spec/check.sh'
+    - name: build
+      run: 'npm run build'
+  acceptance:
+    run: null        # the acceptance command (VER-3)
+    steps_dir: null  # where shaping writes step-definition files
+protect:
+  - 'package.json'
+  - 'spec/check.sh'
