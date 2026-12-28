@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
-test('build emits the Super Coding F2 landing page, privacy page and static assets', () => {
+test('build emits the Super Coding waitlist page, privacy page and static assets', () => {
   const baseDir = path.resolve('.astro');
   fs.mkdirSync(baseDir, { recursive: true });
   const outDir = fs.mkdtempSync(path.join(baseDir, 'spec-'));
@@ -13,19 +13,44 @@ test('build emits the Super Coding F2 landing page, privacy page and static asse
       stdio: 'pipe',
       env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' },
     });
+    const stripScriptsAndStyles = (markup) =>
+      markup.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '');
+    const extractText = (markup) =>
+      stripScriptsAndStyles(markup)
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    const extractHrefs = (markup) =>
+      [...stripScriptsAndStyles(markup).matchAll(/<a\b[^>]*href="([^"]*)"/g)].map((m) => m[1]);
+
     const html = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
     const bodyStart = html.indexOf('<body');
     assert.ok(html.includes('<html'));
     assert.ok(bodyStart >= 0);
     const body = html.slice(bodyStart);
-    assert.ok(body.includes('Vibe coding, matured. Software engineering, upgraded.'));
-    assert.ok(body.includes('action="/api/waitlist"'));
-    assert.ok(body.includes('https://www.youtube.com/@supercodingorg'));
-    assert.ok(body.includes('Optimum Tech, LLC'));
-    assert.ok(body.includes('almir@optimum.ba'));
+    const visibleHome = stripScriptsAndStyles(body);
+    assert.strictEqual(
+      extractText(body),
+      'Super Coding Vibe coding, matured. Software engineering, upgraded. Super Coding is an independent open engineering movement and weekly dispatch for developers shipping production software with coding agents. Email address Subscribe We only use your email for Super Coding updates. Privacy Privacy',
+    );
+    assert.deepStrictEqual(extractHrefs(body), ['/', '/privacy/', '/privacy/']);
+    assert.strictEqual((visibleHome.match(/<form\b/g) || []).length, 1);
+    assert.ok(visibleHome.includes('action="/api/waitlist"'));
+    assert.ok(visibleHome.includes('type="email"'));
+    assert.ok(visibleHome.includes('name="email"'));
+    assert.ok(visibleHome.includes('placeholder="engineer@company.com"'));
+    assert.ok(/<button\b[^>]*type="submit"[^>]*>Subscribe<\/button>/.test(visibleHome));
+    assert.ok(visibleHome.includes('role="status"'));
+    assert.ok(body.includes("fetch('/api/waitlist'"));
+    assert.ok(!/<nav\b/.test(visibleHome));
     assert.ok(!html.includes('Astro Basics'));
 
     const privacyHtml = fs.readFileSync(path.join(outDir, 'privacy', 'index.html'), 'utf8');
+    const privacyBodyStart = privacyHtml.indexOf('<body');
+    assert.ok(privacyBodyStart >= 0);
+    const privacyVisible = stripScriptsAndStyles(privacyHtml.slice(privacyBodyStart));
+    assert.ok(!privacyVisible.includes('href="/#'));
+    assert.ok(!/<nav\b/.test(privacyVisible));
     assert.ok(privacyHtml.includes('Optimum Tech, LLC'));
     assert.ok(privacyHtml.includes('almir@optimum.ba'));
 
@@ -47,10 +72,15 @@ test('build emits the Super Coding F2 landing page, privacy page and static asse
       /<\/form>\s*<p\b[^>]*>We only use your email for Super Coding updates\.\s*<a\b[^>]*href="\/privacy\/"[^>]*>Privacy<\/a><\/p>/,
     );
 
-    const footer = body.slice(body.indexOf('<footer'), body.indexOf('</footer>'));
-    assert.ok(footer.includes('href="/privacy/"'));
-    assert.strictEqual(footer.split('>·</span>').length - 1, 4);
-    assert.ok(!footer.includes('>/</span>'));
+    for (const [label, visible] of [
+      ['index.html', visibleHome],
+      ['privacy/index.html', privacyVisible],
+    ]) {
+      const footerMatch = visible.match(/<footer\b[\s\S]*?<\/footer>/);
+      assert.ok(footerMatch, `Expected <footer> in ${label}`);
+      assert.deepStrictEqual(extractHrefs(footerMatch[0]), ['/privacy/']);
+      assert.strictEqual(extractText(footerMatch[0]), 'Privacy');
+    }
 
     for (const rel of [
       '404.html',
@@ -100,6 +130,8 @@ test('build emits the Super Coding F2 landing page, privacy page and static asse
     const notFoundBodyStart = notFoundHtml.indexOf('<body');
     assert.ok(notFoundBodyStart >= 0);
     const notFoundBody = notFoundHtml.slice(notFoundBodyStart);
+    assert.ok(!notFoundBody.includes('href="/#'));
+    assert.ok(!/<nav\b/.test(notFoundBody));
     assert.ok(notFoundBody.includes('Page not found.'));
     assert.ok(notFoundBody.includes('href="/"'));
     assert.ok(notFoundBody.includes('HTTP 404'));

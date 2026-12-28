@@ -1,11 +1,3 @@
----
-interface Props {
-	sectionBase?: string;
-}
-
-const { sectionBase = '' } = Astro.props;
----
-
 <div class="page">
 	<header class="site-header">
 		<div class="container header-inner">
@@ -13,12 +5,6 @@ const { sectionBase = '' } = Astro.props;
 				<img src="/mark-yellow.svg" alt="Super Coding mark" width="32" height="32" class="brand-mark" />
 				<span class="brand-name">Super Coding</span>
 			</a>
-			<nav class="site-nav" aria-label="Primary">
-				<a href={`${sectionBase}#manifesto`}>Manifesto</a>
-				<a href={`${sectionBase}#practice`}>Practice</a>
-				<a href={`${sectionBase}#dispatch`}>Dispatch</a>
-				<a href="https://www.youtube.com/@supercodingorg" rel="noopener noreferrer">@supercodingorg</a>
-			</nav>
 		</div>
 	</header>
 
@@ -28,19 +14,7 @@ const { sectionBase = '' } = Astro.props;
 
 	<footer class="site-footer">
 		<div class="container footer-inner">
-			<div class="footer-brand">
-				<img src="/mark-yellow.svg" alt="Super Coding mark" width="24" height="24" class="brand-mark" />
-				<span>Super Coding</span>
-			</div>
 			<div class="footer-meta">
-				<span>Optimum Tech, LLC</span>
-				<span aria-hidden="true">·</span>
-				<a href="mailto:almir@optimum.ba">almir@optimum.ba</a>
-				<span aria-hidden="true">·</span>
-				<a href="https://www.youtube.com/@supercodingorg" rel="noopener noreferrer">@supercodingorg</a>
-				<span aria-hidden="true">·</span>
-				<a href="/llms.txt">llms.txt</a>
-				<span aria-hidden="true">·</span>
 				<a href="/privacy/">Privacy</a>
 			</div>
 		</div>
@@ -96,26 +70,6 @@ const { sectionBase = '' } = Astro.props;
 		letter-spacing: -0.02em;
 	}
 
-	.site-nav {
-		display: flex;
-		align-items: center;
-		gap: 20px;
-		flex-wrap: wrap;
-		font-family: var(--sc-font-mono);
-		font-size: 13px;
-		color: var(--muted);
-	}
-
-	.site-nav a {
-		text-decoration: none;
-	}
-
-	.site-nav a:hover {
-		color: var(--ink);
-		text-decoration: underline;
-		text-underline-offset: 4px;
-	}
-
 	.main-content {
 		flex: 1;
 		padding-top: 56px;
@@ -133,17 +87,9 @@ const { sectionBase = '' } = Astro.props;
 	.footer-inner {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
+		justify-content: flex-end;
 		gap: 16px;
 		flex-wrap: wrap;
-	}
-
-	.footer-brand {
-		display: inline-flex;
-		align-items: center;
-		gap: 8px;
-		color: var(--ink);
-		font-weight: 500;
 	}
 
 	.footer-meta {
