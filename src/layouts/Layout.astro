@@ -3,12 +3,14 @@ interface Props {
 	title?: string;
 	description?: string;
 	canonicalUrl?: string;
+	analytics?: boolean;
 }
 
 const {
 	title = 'Super Coding - Vibe coding, matured. Software engineering, upgraded.',
 	description = 'An independent open engineering movement and weekly dispatch for developers shipping software with coding agents through clear specs, repeatable checks, and reviewable commits.',
 	canonicalUrl = 'https://supercoding.org/',
+	analytics = true,
 } = Astro.props;
 
 const siteUrl = 'https://supercoding.org/';
@@ -24,7 +26,7 @@ const structuredData = {
 			name: 'Super Coding',
 			url: siteUrl,
 			logo: 'https://supercoding.org/mark-yellow.svg',
-			email: 'hello@supercoding.org',
+			email: 'almir@optimum.ba',
 			sameAs: ['https://www.youtube.com/@supercodingorg'],
 		},
 		{
@@ -72,11 +74,11 @@ const structuredData = {
 			href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap"
 			rel="stylesheet"
 		/>
-		<script async src="https://plausible.io/js/pa-yvnm6AjcUCq_aI0LiwDjf.js"></script>
-		<script is:inline>
+		{analytics && <script async src="https://plausible.io/js/pa-yvnm6AjcUCq_aI0LiwDjf.js"></script>}
+		{analytics && <script is:inline>
 			window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
 			plausible.init({ outboundLinks: true })
-		</script>
+		</script>}
 	</head>
 	<body>
 		<slot />

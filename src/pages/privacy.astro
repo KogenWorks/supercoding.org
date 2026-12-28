@@ -3,20 +3,24 @@ import SitePage from '../components/SitePage.astro';
 import Layout from '../layouts/Layout.astro';
 ---
 
-<Layout title="Privacy - Super Coding" canonicalUrl="https://supercoding.org/privacy/">
+<Layout title="Privacy - Super Coding" canonicalUrl="https://supercoding.org/privacy/" analytics={false}>
 	<SitePage sectionBase="/">
 		<h1 class="privacy-title">Privacy</h1>
 		<div class="privacy-copy">
-			<p>Super Coding is operated by Optimum Tech, LLC.</p>
 			<p>
-				Email addresses submitted through the weekly dispatch form are stored with Resend solely to
-				send the Super Coding weekly dispatch.
+				This notice covers the public website at supercoding.org. The data controller is Optimum Tech,
+				LLC. If you have questions about privacy, email almir@optimum.ba.
 			</p>
 			<p>
-				Plausible Analytics measures aggregate site traffic without tracking cookies or cross-site
-				identifiers.
+				Hosting and analytics: Cloudflare Pages hosts this website. Cloudflare receives the network
+				information needed to deliver pages and protect the site. The site uses Plausible for website
+				analytics; the Privacy page does not load analytics.
 			</p>
-			<p>To unsubscribe or request deletion of your email address, email almir@optimum.ba.</p>
+			<p>
+				Waitlist: Email addresses submitted on the waitlist form are stored in Resend solely to send
+				Super Coding launch and editorial updates. Email almir@optimum.ba anytime to unsubscribe or have
+				your address deleted.
+			</p>
 		</div>
 	</SitePage>
 </Layout>

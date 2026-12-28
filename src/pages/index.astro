@@ -105,6 +105,7 @@ import Layout from '../layouts/Layout.astro';
 					/>
 					<button type="submit" class="btn-primary">Subscribe</button>
 				</form>
+				<p class="form-notice">We only use your email for Super Coding updates. <a href="/privacy/">Privacy</a></p>
 				<p class="form-status" role="status" aria-live="polite"></p>
 			</div>
 		</section>
@@ -361,6 +362,12 @@ import Layout from '../layouts/Layout.astro';
 	}
 
 	.email-input::placeholder {
+		color: var(--muted);
+	}
+
+	.form-notice {
+		margin-top: 12px;
+		font-size: 14px;
 		color: var(--muted);
 	}
 

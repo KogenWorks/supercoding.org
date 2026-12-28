@@ -29,6 +29,24 @@ test('build emits the Super Coding F2 landing page, privacy page and static asse
     assert.ok(privacyHtml.includes('Optimum Tech, LLC'));
     assert.ok(privacyHtml.includes('almir@optimum.ba'));
 
+    for (const paragraph of [
+      'This notice covers the public website at supercoding.org. The data controller is Optimum Tech, LLC. If you have questions about privacy, email almir@optimum.ba.',
+      'Hosting and analytics: Cloudflare Pages hosts this website. Cloudflare receives the network information needed to deliver pages and protect the site. The site uses Plausible for website analytics; the Privacy page does not load analytics.',
+      'Waitlist: Email addresses submitted on the waitlist form are stored in Resend solely to send Super Coding launch and editorial updates. Email almir@optimum.ba anytime to unsubscribe or have your address deleted.',
+    ]) {
+      assert.ok(privacyHtml.includes(paragraph), `Expected privacy paragraph: ${paragraph}`);
+    }
+    assert.ok(!privacyHtml.includes('plausible.io/js/'));
+    assert.ok(!privacyHtml.includes('plausible.init'));
+    assert.ok(html.includes('plausible.io/js/'));
+    assert.ok(html.includes('plausible.init'));
+    assert.ok(!html.includes('hello@supercoding.org'));
+    assert.ok(!privacyHtml.includes('hello@supercoding.org'));
+    assert.match(
+      html,
+      /<\/form>\s*<p\b[^>]*>We only use your email for Super Coding updates\.\s*<a\b[^>]*href="\/privacy\/"[^>]*>Privacy<\/a><\/p>/,
+    );
+
     const footer = body.slice(body.indexOf('<footer'), body.indexOf('</footer>'));
     assert.ok(footer.includes('href="/privacy/"'));
     assert.strictEqual(footer.split('>·</span>').length - 1, 4);
@@ -67,6 +85,7 @@ test('build emits the Super Coding F2 landing page, privacy page and static asse
     assert.ok(orgNode, 'Expected Organization node in JSON-LD');
     assert.strictEqual(orgNode.name, 'Super Coding');
     assert.strictEqual(orgNode.url, 'https://supercoding.org/');
+    assert.strictEqual(orgNode.email, 'almir@optimum.ba');
     assert.ok(siteNode, 'Expected WebSite node in JSON-LD');
     assert.strictEqual(siteNode.name, 'Super Coding');
     assert.strictEqual(siteNode.url, 'https://supercoding.org/');
