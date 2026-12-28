@@ -26,6 +26,7 @@ test('build emits the Super Coding F2 landing page and static assets', () => {
     assert.ok(!html.includes('Astro Basics'));
 
     for (const rel of [
+      '404.html',
       'mark-yellow.svg',
       'mark-dark.svg',
       'favicon.svg',
@@ -37,6 +38,15 @@ test('build emits the Super Coding F2 landing page and static assets', () => {
       assert.ok(fs.existsSync(target), `Expected ${rel} in build output`);
       assert.ok(fs.readFileSync(target, 'utf8').trim().length > 0, `Expected ${rel} to be non-empty`);
     }
+
+    const notFoundHtml = fs.readFileSync(path.join(outDir, '404.html'), 'utf8');
+    const notFoundBodyStart = notFoundHtml.indexOf('<body');
+    assert.ok(notFoundBodyStart >= 0);
+    const notFoundBody = notFoundHtml.slice(notFoundBodyStart);
+    assert.ok(notFoundBody.includes('Page not found.'));
+    assert.ok(notFoundBody.includes('href="/"'));
+    assert.ok(notFoundBody.includes('HTTP 404'));
+    assert.ok(!notFoundBody.includes('action="/api/waitlist"'));
   } finally {
     fs.rmSync(outDir, { recursive: true, force: true });
   }
