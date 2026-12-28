@@ -34,6 +34,7 @@ test('build emits the Super Coding F2 landing page and static assets', () => {
       'robots.txt',
       'sitemap.xml',
       'llms.txt',
+      '_headers',
     ]) {
       const target = path.join(outDir, rel);
       assert.ok(fs.existsSync(target), `Expected ${rel} in build output`);
