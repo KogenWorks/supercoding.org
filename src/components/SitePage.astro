@@ -1,0 +1,165 @@
+---
+interface Props {
+	sectionBase?: string;
+}
+
+const { sectionBase = '' } = Astro.props;
+---
+
+<div class="page">
+	<header class="site-header">
+		<div class="container header-inner">
+			<a href="/" class="brand" aria-label="Super Coding home">
+				<img src="/mark-yellow.svg" alt="Super Coding mark" width="32" height="32" class="brand-mark" />
+				<span class="brand-name">Super Coding</span>
+			</a>
+			<nav class="site-nav" aria-label="Primary">
+				<a href={`${sectionBase}#manifesto`}>Manifesto</a>
+				<a href={`${sectionBase}#practice`}>Practice</a>
+				<a href={`${sectionBase}#dispatch`}>Dispatch</a>
+				<a href="https://www.youtube.com/@supercodingorg" rel="noopener noreferrer">@supercodingorg</a>
+			</nav>
+		</div>
+	</header>
+
+	<main class="container main-content">
+		<slot />
+	</main>
+
+	<footer class="site-footer">
+		<div class="container footer-inner">
+			<div class="footer-brand">
+				<img src="/mark-yellow.svg" alt="Super Coding mark" width="24" height="24" class="brand-mark" />
+				<span>Super Coding</span>
+			</div>
+			<div class="footer-meta">
+				<span>Optimum Tech, LLC</span>
+				<span aria-hidden="true">·</span>
+				<a href="mailto:almir@optimum.ba">almir@optimum.ba</a>
+				<span aria-hidden="true">·</span>
+				<a href="https://www.youtube.com/@supercodingorg" rel="noopener noreferrer">@supercodingorg</a>
+				<span aria-hidden="true">·</span>
+				<a href="/llms.txt">llms.txt</a>
+				<span aria-hidden="true">·</span>
+				<a href="/privacy/">Privacy</a>
+			</div>
+		</div>
+	</footer>
+</div>
+
+<style>
+	.page {
+		display: flex;
+		flex-direction: column;
+		min-height: 100vh;
+	}
+
+	.container {
+		width: 100%;
+		max-width: 820px;
+		margin: 0 auto;
+		padding: 0 24px;
+	}
+
+	.site-header {
+		border-bottom: 1px solid var(--border);
+		background-color: var(--bg);
+	}
+
+	.header-inner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		min-height: 68px;
+		flex-wrap: wrap;
+		padding-top: 12px;
+		padding-bottom: 12px;
+	}
+
+	.brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		text-decoration: none;
+	}
+
+	.brand-mark {
+		display: block;
+		border-radius: var(--sc-radius-sm);
+	}
+
+	.brand-name {
+		font-family: var(--sc-font-display);
+		font-weight: 800;
+		font-size: 19px;
+		letter-spacing: -0.02em;
+	}
+
+	.site-nav {
+		display: flex;
+		align-items: center;
+		gap: 20px;
+		flex-wrap: wrap;
+		font-family: var(--sc-font-mono);
+		font-size: 13px;
+		color: var(--muted);
+	}
+
+	.site-nav a {
+		text-decoration: none;
+	}
+
+	.site-nav a:hover {
+		color: var(--ink);
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+
+	.main-content {
+		flex: 1;
+		padding-top: 56px;
+		padding-bottom: 72px;
+	}
+
+	.site-footer {
+		border-top: 1px solid var(--border);
+		padding: 24px 0;
+		font-family: var(--sc-font-mono);
+		font-size: 12.5px;
+		color: var(--muted);
+	}
+
+	.footer-inner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		flex-wrap: wrap;
+	}
+
+	.footer-brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		color: var(--ink);
+		font-weight: 500;
+	}
+
+	.footer-meta {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		flex-wrap: wrap;
+	}
+
+	.footer-meta a {
+		text-decoration: none;
+	}
+
+	.footer-meta a:hover {
+		color: var(--ink);
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+</style>

@@ -1,0 +1,39 @@
+---
+import SitePage from '../components/SitePage.astro';
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Privacy - Super Coding" canonicalUrl="https://supercoding.org/privacy/">
+	<SitePage sectionBase="/">
+		<h1 class="privacy-title">Privacy</h1>
+		<div class="privacy-copy">
+			<p>Super Coding is operated by Optimum Tech, LLC.</p>
+			<p>
+				Email addresses submitted through the weekly dispatch form are stored with Resend solely to
+				send the Super Coding weekly dispatch.
+			</p>
+			<p>
+				Plausible Analytics measures aggregate site traffic without tracking cookies or cross-site
+				identifiers.
+			</p>
+			<p>To unsubscribe or request deletion of your email address, email almir@optimum.ba.</p>
+		</div>
+	</SitePage>
+</Layout>
+
+<style>
+	.privacy-title {
+		font-size: clamp(34px, 5.4vw, 48px);
+		line-height: 1.08;
+		font-weight: 800;
+		letter-spacing: -0.03em;
+		margin-bottom: 20px;
+	}
+
+	.privacy-copy {
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+		color: var(--muted);
+	}
+</style>

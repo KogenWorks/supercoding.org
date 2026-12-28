@@ -1,0 +1,90 @@
+{
+ "correct": {
+  "files": {
+   "src/pages/privacy.astro": "---\nimport Layout from '../layouts/Layout.astro';\n---\n<Layout title=\"Privacy - Super Coding\" canonicalUrl=\"https://supercoding.org/privacy/\">\n<div class=\"page\">\n<header class=\"site-header\"><div class=\"container header-inner\">\n<a href=\"/\" class=\"brand\" aria-label=\"Super Coding home\"><img src=\"/mark-yellow.svg\" alt=\"Super Coding mark\" width=\"32\" height=\"32\" class=\"brand-mark\" /><span class=\"brand-name\">Super Coding</span></a>\n<nav class=\"site-nav\" aria-label=\"Primary\"><a href=\"/#manifesto\">Manifesto</a> <a href=\"/#practice\">Practice</a> <a href=\"/#dispatch\">Dispatch</a> <a href=\"https://www.youtube.com/@supercodingorg\" rel=\"noopener noreferrer\">@supercodingorg</a></nav>\n</div></header>\n<main class=\"container\">\n<h1>Privacy</h1>\n<p>Super Coding is operated by Optimum Tech, LLC.</p>\n<p>Email addresses submitted through the weekly dispatch form are stored with Resend solely to send the Super Coding weekly dispatch.</p>\n<p>Plausible Analytics measures aggregate site traffic without tracking cookies or cross-site identifiers.</p>\n<p>To unsubscribe or request deletion of your email address, email almir@optimum.ba.</p>\n</main>\n<footer class=\"site-footer\"><div class=\"container footer-inner\">\n<div class=\"footer-brand\"><img src=\"/mark-yellow.svg\" alt=\"Super Coding mark\" width=\"24\" height=\"24\" class=\"brand-mark\" /><span>Super Coding</span></div>\n<div class=\"footer-meta\"><span>Optimum Tech, LLC</span> <span aria-hidden=\"true\">·</span> <a href=\"mailto:almir@optimum.ba\">almir@optimum.ba</a> <span aria-hidden=\"true\">·</span> <a href=\"https://www.youtube.com/@supercodingorg\" rel=\"noopener noreferrer\">@supercodingorg</a> <span aria-hidden=\"true\">·</span> <a href=\"/llms.txt\">llms.txt</a> <span aria-hidden=\"true\">·</span> <a href=\"/privacy/\">Privacy</a></div>\n</div></footer>\n</div>\n</Layout>\n<style>\n.page { display: flex; flex-direction: column; min-height: 100vh; }\n.container { width: 100%; max-width: 820px; margin: 0 auto; padding: 0 24px; }\nmain { flex: 1; }\n.site-header { border-bottom: 1px solid var(--border); background-color: var(--bg); }\n.header-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; }\n.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }\n.brand-mark { display: block; border-radius: var(--sc-radius-sm); }\n.brand-name { font-family: var(--sc-font-display); font-weight: 800; font-size: 19px; letter-spacing: -0.02em; }\n.site-nav { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; font-family: var(--sc-font-mono); font-size: 13px; color: var(--muted); }\n.site-nav a { text-decoration: none; }\n.site-footer { border-top: 1px solid var(--border); padding: 24px 0; font-family: var(--sc-font-mono); font-size: 12.5px; color: var(--muted); }\n.footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }\n.footer-brand { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 500; }\n.footer-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }\n.footer-meta a { text-decoration: none; }\n</style>\n",
+   "src/pages/index.astro": {
+    "patch": "--- a/src/pages/index.astro\n+++ b/src/pages/index.astro\n@@ -150,8 +150,10 @@ import Layout from '../layouts/Layout.astro';\n \t\t\t\t\t<span>Optimum Tech, LLC</span>\n-\t\t\t\t\t<span aria-hidden=\"true\">/</span>\n+\t\t\t\t\t<span aria-hidden=\"true\">·</span>\n \t\t\t\t\t<a href=\"mailto:almir@optimum.ba\">almir@optimum.ba</a>\n-\t\t\t\t\t<span aria-hidden=\"true\">/</span>\n+\t\t\t\t\t<span aria-hidden=\"true\">·</span>\n \t\t\t\t\t<a href=\"https://www.youtube.com/@supercodingorg\" rel=\"noopener noreferrer\">@supercodingorg</a>\n-\t\t\t\t\t<span aria-hidden=\"true\">/</span>\n+\t\t\t\t\t<span aria-hidden=\"true\">·</span>\n \t\t\t\t\t<a href=\"/llms.txt\">llms.txt</a>\n+\t\t\t\t\t<span aria-hidden=\"true\">·</span>\n+\t\t\t\t\t<a href=\"/privacy/\">Privacy</a>\n \t\t\t\t</div>\n"
+   },
+   "public/sitemap.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url>\n    <loc>https://supercoding.org/</loc>\n  </url>\n  <url><loc>https://supercoding.org/privacy/</loc></url>\n</urlset>\n",
+   "spec/app.spec.test.mjs": {
+    "patch": "--- a/spec/app.spec.test.mjs\n+++ b/spec/app.spec.test.mjs\n@@ -70,2 +70,6 @@ test('build emits the Super Coding F2 landing page and static assets', () => {\n \n+    const privacy = fs.readFileSync(path.join(outDir, 'privacy/index.html'), 'utf8');\n+    assert.ok(privacy.includes('Optimum Tech, LLC') && privacy.includes('almir@optimum.ba'));\n+    assert.ok(body.includes('href=\"/privacy/\"') && body.includes('·</span>'));\n+\n     const notFoundHtml = fs.readFileSync(path.join(outDir, '404.html'), 'utf8');\n"
+   },
+   "spec/app.feature": "Feature: Home page\n  Scenario: Astro builds the Super Coding F2 landing page\n    When the site is built\n    Then index.html is emitted with the Super Coding manifesto, waitlist form, SEO social metadata, JSON-LD structured data, brand assets, discovery files, and the _headers security rules\n    And 404.html is emitted for unknown paths\n    And privacy/index.html is emitted and linked from index.html with middle dot separators\n",
+   "src/layouts/Layout.astro": {
+    "patch": "--- a/src/layouts/Layout.astro\n+++ b/src/layouts/Layout.astro\n@@ -74,3 +74,2 @@\n \t\t/>\n-\t\t<!-- Privacy-friendly analytics by Plausible -->\n \t\t<script async src=\"https://plausible.io/js/pa-yvnm6AjcUCq_aI0LiwDjf.js\"></script>\n"
+   }
+  }
+ },
+ "wrong": [
+  {
+   "name": "privacy footer is unstyled",
+   "scenario": "A visitor opens the privacy page from the home footer",
+   "step": "And supercoding-privacy-page-and-footer-polish: that page has the same header and footer as the home page",
+   "files": {
+    "src/pages/privacy.astro": {
+     "patch": "--- a/src/pages/privacy.astro\n+++ b/src/pages/privacy.astro\n@@ -16,3 +16,3 @@ import Layout from '../layouts/Layout.astro';\n </main>\n-<footer class=\"site-footer\"><div class=\"container footer-inner\">\n+<footer class=\"plain-footer\"><div class=\"container footer-inner\">\n <div class=\"footer-brand\"><img src=\"/mark-yellow.svg\" alt=\"Super Coding mark\" width=\"24\" height=\"24\" class=\"brand-mark\" /><span>Super Coding</span></div>\n"
+    }
+   }
+  },
+  {
+   "name": "privacy header links keep same-page anchors",
+   "scenario": "A visitor opens the privacy page from the home footer",
+   "step": "And supercoding-privacy-page-and-footer-polish: that page has the same header and footer as the home page",
+   "files": {
+    "src/pages/privacy.astro": {
+     "patch": "--- a/src/pages/privacy.astro\n+++ b/src/pages/privacy.astro\n@@ -7,3 +7,3 @@ import Layout from '../layouts/Layout.astro';\n <a href=\"/\" class=\"brand\" aria-label=\"Super Coding home\"><img src=\"/mark-yellow.svg\" alt=\"Super Coding mark\" width=\"32\" height=\"32\" class=\"brand-mark\" /><span class=\"brand-name\">Super Coding</span></a>\n-<nav class=\"site-nav\" aria-label=\"Primary\"><a href=\"/#manifesto\">Manifesto</a> <a href=\"/#practice\">Practice</a> <a href=\"/#dispatch\">Dispatch</a> <a href=\"https://www.youtube.com/@supercodingorg\" rel=\"noopener noreferrer\">@supercodingorg</a></nav>\n+<nav class=\"site-nav\" aria-label=\"Primary\"><a href=\"#manifesto\">Manifesto</a> <a href=\"#practice\">Practice</a> <a href=\"#dispatch\">Dispatch</a> <a href=\"https://www.youtube.com/@supercodingorg\" rel=\"noopener noreferrer\">@supercodingorg</a></nav>\n </div></header>\n"
+    }
+   }
+  },
+  {
+   "name": "home footer keeps slash separators",
+   "scenario": "Both footers link the privacy page and use middle dots",
+   "step": "And supercoding-privacy-page-and-footer-polish: the footer items of the \"home\" page are separated only by \"·\"",
+   "files": {
+    "src/pages/index.astro": {
+     "patch": "--- a/src/pages/index.astro\n+++ b/src/pages/index.astro\n@@ -150,9 +150,9 @@ import Layout from '../layouts/Layout.astro';\n \t\t\t\t\t<span>Optimum Tech, LLC</span>\n-\t\t\t\t\t<span aria-hidden=\"true\">·</span>\n+\t\t\t\t\t<span aria-hidden=\"true\">/</span>\n \t\t\t\t\t<a href=\"mailto:almir@optimum.ba\">almir@optimum.ba</a>\n-\t\t\t\t\t<span aria-hidden=\"true\">·</span>\n+\t\t\t\t\t<span aria-hidden=\"true\">/</span>\n \t\t\t\t\t<a href=\"https://www.youtube.com/@supercodingorg\" rel=\"noopener noreferrer\">@supercodingorg</a>\n-\t\t\t\t\t<span aria-hidden=\"true\">·</span>\n+\t\t\t\t\t<span aria-hidden=\"true\">/</span>\n \t\t\t\t\t<a href=\"/llms.txt\">llms.txt</a>\n-\t\t\t\t\t<span aria-hidden=\"true\">·</span>\n+\t\t\t\t\t<span aria-hidden=\"true\">/</span>\n \t\t\t\t\t<a href=\"/privacy/\">Privacy</a>\n"
+    }
+   }
+  },
+  {
+   "name": "privacy copy gains a sentence",
+   "scenario": "A visitor opens the privacy page from the home footer",
+   "step": "Then supercoding-privacy-page-and-footer-polish: keyboard activation of the home footer link \"Privacy\" shows a privacy page reading exactly:",
+   "files": {
+    "src/pages/privacy.astro": {
+     "patch": "--- a/src/pages/privacy.astro\n+++ b/src/pages/privacy.astro\n@@ -11,2 +11,3 @@ import Layout from '../layouts/Layout.astro';\n <h1>Privacy</h1>\n+<p>Your privacy matters.</p>\n <p>Super Coding is operated by Optimum Tech, LLC.</p>\n"
+    }
+   }
+  },
+  {
+   "name": "privacy description has an exclamation mark",
+   "scenario": "The documented build and spec check pass and emit the privacy page",
+   "step": "And supercoding-privacy-page-and-footer-polish: the built privacy page has no em dash and no exclamation mark",
+   "files": {
+    "src/pages/privacy.astro": {
+     "patch": "--- a/src/pages/privacy.astro\n+++ b/src/pages/privacy.astro\n@@ -3,3 +3,3 @@ import Layout from '../layouts/Layout.astro';\n ---\n-<Layout title=\"Privacy - Super Coding\" canonicalUrl=\"https://supercoding.org/privacy/\">\n+<Layout title=\"Privacy - Super Coding\" description=\"Read this!\" canonicalUrl=\"https://supercoding.org/privacy/\">\n <div class=\"page\">\n"
+    }
+   }
+  },
+  {
+   "name": "spec check ignores the privacy page",
+   "scenario": "The spec check guards the privacy page and footer",
+   "step": "Then supercoding-privacy-page-and-footer-polish: \"sh spec/check.sh\" passes there and fails for each of these faulty builds:",
+   "files": {
+    "spec/app.spec.test.mjs": {
+     "patch": "--- a/spec/app.spec.test.mjs\n+++ b/spec/app.spec.test.mjs\n@@ -71,3 +71,3 @@ test('build emits the Super Coding F2 landing page and static assets', () => {\n     const privacy = fs.readFileSync(path.join(outDir, 'privacy/index.html'), 'utf8');\n-    assert.ok(privacy.includes('Optimum Tech, LLC') && privacy.includes('almir@optimum.ba'));\n+    assert.ok(privacy);\n     assert.ok(body.includes('href=\"/privacy/\"') && body.includes('·</span>'));\n"
+    }
+   }
+  },
+  {
+   "name": "sitemap omits the privacy page",
+   "scenario": "The sitemap lists the privacy page",
+   "step": "Then supercoding-privacy-page-and-footer-polish: \"public/sitemap.xml\" lists these locations:",
+   "files": {
+    "public/sitemap.xml": {
+     "patch": "--- a/public/sitemap.xml\n+++ b/public/sitemap.xml\n@@ -5,3 +5,2 @@\n   </url>\n-  <url><loc>https://supercoding.org/privacy/</loc></url>\n </urlset>\n"
+    }
+   }
+  }
+ ]
+}

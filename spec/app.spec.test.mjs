@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
-test('build emits the Super Coding F2 landing page and static assets', () => {
+test('build emits the Super Coding F2 landing page, privacy page and static assets', () => {
   const baseDir = path.resolve('.astro');
   fs.mkdirSync(baseDir, { recursive: true });
   const outDir = fs.mkdtempSync(path.join(baseDir, 'spec-'));
@@ -24,6 +24,15 @@ test('build emits the Super Coding F2 landing page and static assets', () => {
     assert.ok(body.includes('Optimum Tech, LLC'));
     assert.ok(body.includes('almir@optimum.ba'));
     assert.ok(!html.includes('Astro Basics'));
+
+    const privacyHtml = fs.readFileSync(path.join(outDir, 'privacy', 'index.html'), 'utf8');
+    assert.ok(privacyHtml.includes('Optimum Tech, LLC'));
+    assert.ok(privacyHtml.includes('almir@optimum.ba'));
+
+    const footer = body.slice(body.indexOf('<footer'), body.indexOf('</footer>'));
+    assert.ok(footer.includes('href="/privacy/"'));
+    assert.strictEqual(footer.split('>·</span>').length - 1, 4);
+    assert.ok(!footer.includes('>/</span>'));
 
     for (const rel of [
       '404.html',
