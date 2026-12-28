@@ -30,14 +30,42 @@ test('build emits the Super Coding F2 landing page and static assets', () => {
       'mark-yellow.svg',
       'mark-dark.svg',
       'favicon.svg',
+      'og-card.png',
       'robots.txt',
       'sitemap.xml',
       'llms.txt',
     ]) {
       const target = path.join(outDir, rel);
       assert.ok(fs.existsSync(target), `Expected ${rel} in build output`);
-      assert.ok(fs.readFileSync(target, 'utf8').trim().length > 0, `Expected ${rel} to be non-empty`);
+      assert.ok(fs.statSync(target).size > 0, `Expected ${rel} to be non-empty`);
     }
+
+    const head = html.slice(0, bodyStart);
+    assert.ok(head.includes('<meta property="og:image" content="https://supercoding.org/og-card.png">'));
+    assert.ok(head.includes('<meta name="twitter:image" content="https://supercoding.org/og-card.png">'));
+
+    const ldStartTag = '<script type="application/ld+json">';
+    const ldStart = head.indexOf(ldStartTag);
+    assert.ok(ldStart >= 0, 'Expected application/ld+json script in head');
+    const ldEnd = head.indexOf('</script>', ldStart + ldStartTag.length);
+    assert.ok(ldEnd > ldStart, 'Expected closing script tag for JSON-LD');
+    const structuredData = JSON.parse(head.slice(ldStart + ldStartTag.length, ldEnd));
+    assert.strictEqual(structuredData['@context'], 'https://schema.org');
+    assert.ok(Array.isArray(structuredData['@graph']));
+    const orgNode = structuredData['@graph'].find((item) => item['@type'] === 'Organization');
+    const siteNode = structuredData['@graph'].find((item) => item['@type'] === 'WebSite');
+    assert.ok(orgNode, 'Expected Organization node in JSON-LD');
+    assert.strictEqual(orgNode.name, 'Super Coding');
+    assert.strictEqual(orgNode.url, 'https://supercoding.org/');
+    assert.ok(siteNode, 'Expected WebSite node in JSON-LD');
+    assert.strictEqual(siteNode.name, 'Super Coding');
+    assert.strictEqual(siteNode.url, 'https://supercoding.org/');
+
+    const sitemapXml = fs.readFileSync(path.join(outDir, 'sitemap.xml'), 'utf8');
+    assert.ok(sitemapXml.includes('<?xml version="1.0" encoding="UTF-8"?>'));
+    assert.ok(sitemapXml.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'));
+    assert.ok(sitemapXml.includes('<loc>https://supercoding.org/</loc>'));
+    assert.ok(sitemapXml.includes('</urlset>'));
 
     const notFoundHtml = fs.readFileSync(path.join(outDir, '404.html'), 'utf8');
     const notFoundBodyStart = notFoundHtml.indexOf('<body');
