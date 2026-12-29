@@ -141,6 +141,172 @@ test('build emits the Super Coding waitlist page, privacy page and static assets
   }
 });
 
+function walkDirFiles(dir) {
+  const results = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...walkDirFiles(full));
+    } else if (entry.isFile()) {
+      results.push(full);
+    }
+  }
+  return results;
+}
+
+function collectFontFaceWeights(cssText) {
+  const families = new Map();
+  let idx = 0;
+  while ((idx = cssText.indexOf('@font-face', idx)) !== -1) {
+    const open = cssText.indexOf('{', idx);
+    if (open === -1) break;
+    const close = cssText.indexOf('}', open + 1);
+    if (close === -1) break;
+    const block = cssText.slice(open + 1, close);
+    idx = close + 1;
+    let family = null;
+    let weight = null;
+    for (const rawDecl of block.split(';')) {
+      const colon = rawDecl.indexOf(':');
+      if (colon === -1) continue;
+      const prop = rawDecl.slice(0, colon).trim().toLowerCase();
+      const val = rawDecl.slice(colon + 1).trim();
+      if (prop === 'font-family') {
+        family = val.replace(/^['"]|['"]$/g, '').trim();
+      } else if (prop === 'font-weight') {
+        weight = val;
+      }
+    }
+    if (family && weight) {
+      if (!families.has(family)) families.set(family, new Set());
+      families.get(family).add(weight);
+    }
+  }
+  return families;
+}
+
+test('source files and public/_headers remove Google font hosts while keeping font families and CSP directives', () => {
+  const googleFontHostRe = /fonts\.(googleapis|gstatic)/;
+  for (const dir of ['src', 'public']) {
+    for (const file of walkDirFiles(path.resolve(dir))) {
+      const content = fs.readFileSync(file, 'utf8');
+      assert.ok(
+        !googleFontHostRe.test(content),
+        `Unexpected Google font host in ${path.relative(process.cwd(), file)}`,
+      );
+    }
+  }
+
+  const layout = fs.readFileSync(path.resolve('src/layouts/Layout.astro'), 'utf8');
+  assert.match(layout, /--sc-font-display:\s*'Bricolage Grotesque'/);
+  assert.match(layout, /--sc-font-body:\s*'DM Sans'/);
+  assert.match(layout, /--sc-font-mono:\s*'DM Mono'/);
+
+  const lines = fs
+    .readFileSync(path.resolve('public/_headers'), 'utf8')
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+
+  assert.strictEqual(lines[0], '/*');
+  const headers = new Map();
+  for (const line of lines.slice(1)) {
+    const colon = line.indexOf(':');
+    assert.ok(colon > 0);
+    headers.set(line.slice(0, colon).trim(), line.slice(colon + 1).trim());
+  }
+
+  assert.strictEqual(headers.get('X-Frame-Options'), 'DENY');
+  assert.strictEqual(headers.get('X-Content-Type-Options'), 'nosniff');
+  assert.strictEqual(headers.get('Referrer-Policy'), 'strict-origin-when-cross-origin');
+  assert.strictEqual(
+    headers.get('Permissions-Policy'),
+    'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+  );
+  assert.strictEqual(
+    headers.get('Strict-Transport-Security'),
+    'max-age=31536000; includeSubDomains',
+  );
+
+  const directives = headers
+    .get('Content-Security-Policy')
+    .split(';')
+    .map((d) => d.trim().replace(/\s+/g, ' '))
+    .filter((d) => d.length > 0);
+
+  assert.deepStrictEqual(directives, [
+    "default-src 'self'",
+    "base-uri 'self'",
+    "object-src 'none'",
+    "frame-ancestors 'none'",
+    "form-action 'self'",
+    "img-src 'self' data:",
+    "font-src 'self' data:",
+    "style-src 'self' 'unsafe-inline'",
+    "script-src 'self' 'unsafe-inline' https://plausible.io",
+    "connect-src 'self' https://plausible.io",
+    'upgrade-insecure-requests',
+  ]);
+});
+
+test('built site bundles self-hosted woff2 fonts for the requested weights only with no Google font hosts', () => {
+  const baseDir = path.resolve('.astro');
+  fs.mkdirSync(baseDir, { recursive: true });
+  const outDir = fs.mkdtempSync(path.join(baseDir, 'fonts-spec-'));
+  try {
+    execFileSync(path.resolve('node_modules/.bin/astro'), ['build', '--outDir', outDir], {
+      stdio: 'pipe',
+      env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' },
+    });
+
+    const files = walkDirFiles(outDir);
+    const woff2Files = files.filter((file) => file.endsWith('.woff2'));
+    assert.ok(woff2Files.length > 0, 'Expected bundled .woff2 font files in build output');
+
+    const googleFontHostRe = /fonts\.(googleapis|gstatic)/;
+    const cssChunks = [];
+    for (const file of files) {
+      if (file.endsWith('.css') || file.endsWith('.html') || file.endsWith('.js') || file.endsWith('_headers')) {
+        const content = fs.readFileSync(file, 'utf8');
+        assert.ok(
+          !googleFontHostRe.test(content),
+          `Unexpected Google font host in ${path.relative(outDir, file)}`,
+        );
+        if (file.endsWith('.css')) {
+          cssChunks.push(content);
+        } else if (file.endsWith('.html')) {
+          let idx = 0;
+          while (true) {
+            const open = content.indexOf('<style', idx);
+            if (open === -1) break;
+            const tagEnd = content.indexOf('>', open);
+            if (tagEnd === -1) break;
+            const close = content.indexOf('</style>', tagEnd + 1);
+            if (close === -1) break;
+            cssChunks.push(content.slice(tagEnd + 1, close));
+            idx = close + 8;
+          }
+        }
+      }
+    }
+
+    const families = collectFontFaceWeights(cssChunks.join('\n'));
+    const actual = Object.fromEntries(
+      [...families.entries()]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([family, weights]) => [family, [...weights].sort()]),
+    );
+
+    assert.deepStrictEqual(actual, {
+      'Bricolage Grotesque': ['600', '700', '800'],
+      'DM Mono': ['400', '500'],
+      'DM Sans': ['400', '500', '600', '700'],
+    });
+  } finally {
+    fs.rmSync(outDir, { recursive: true, force: true });
+  }
+});
+
 test('waitlist API forwards valid JSON, URL-encoded, and multipart emails to Resend', async () => {
   const { onRequestPost } = await import('../functions/api/waitlist.ts');
   const originalFetch = globalThis.fetch;

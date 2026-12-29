@@ -1,0 +1,13 @@
+{
+  "deferred": "The @fontsource packages cannot be installed during Shape because package.json is protected and updated via protected-changes.json before Build.",
+  "unproven": [
+    {
+      "scenario": "Source files and headers remove Google Fonts hosts while keeping font families and CSP directives",
+      "needs": "package.json"
+    },
+    {
+      "scenario": "Built site bundles only the requested self-hosted font weights with no Google font hosts",
+      "needs": "package.json"
+    }
+  ]
+}
